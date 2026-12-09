@@ -43,17 +43,27 @@ function applyModal(host, data) {
 
 // Netflix itself says in the preview card whether a title is a series ("Serie · 3 Staffeln",
 // "Folgen", "Miniserie" …). That is more reliable than Wikidata, so we use it.
-const SERIES_TEXT = /\b(Serie|Miniserie|Staffeln?|Folgen|Episoden|Limited Series|Seasons?|Episodes)\b/i;
+// Titles you are in the middle of only show the episode, abbreviated: "St. 1: Flg. 8", "S1:E8".
+const SERIES_TEXT = new RegExp(
+  [
+    String.raw`\b(Serie|Miniserie|Staffeln?|Folgen?|Episoden?|Limited Series|Seasons?|Episodes?)\b`,
+    String.raw`\bSt\.\s*\d+`,          // St. 1
+    String.raw`\bFlg\.\s*\d+`,         // Flg. 8
+    String.raw`\bS\d+\s*:\s*E\d+\b`,   // S1:E8
+    String.raw`\bEp\.\s*\d+`,          // Ep. 8
+  ].join("|"),
+  "i"
+);
+// All visible text of the card (every text node, also inside nested <b>/<span>), except our own badge.
+function cardText(m) {
+  const parts = [];
+  const walker = document.createTreeWalker(m, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode())
+    if (!n.parentElement?.closest(".nrh-modal")) parts.push(n.nodeValue);
+  return parts.join(" ");
+}
 function modalIsSeries(m) {
-  const leafText = (sel) => {
-    let t = "";
-    for (const n of m.querySelectorAll(sel))
-      if (!n.closest(".nrh-modal") && n.children.length === 0) t += " " + n.textContent;
-    return t;
-  };
-  // known metadata areas first; if Netflix renamed them, fall back to the whole card
-  const t = leafText(".previewModal--info *, .videoMetadata--container *, [data-uia*='metadata'] *") || leafText("*");
-  return SERIES_TEXT.test(t);
+  return SERIES_TEXT.test(cardText(m));
 }
 
 // A series without Letterboxd rating: remember it (background cache) and update all views.
