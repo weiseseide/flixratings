@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { font: 14px system-ui, sans-serif; padding: 12px; min-width: 360px; }
+    label { display: block; margin: 12px 0 4px; font-weight: 600; }
+    input, textarea { width: 100%; padding: 6px; box-sizing: border-box; }
+    textarea { height: 160px; font: 12px ui-monospace, monospace; }
+    p { color: #666; font-size: 12px; margin: 4px 0; }
+    button { margin-top: 8px; margin-right: 6px; }
+    #status { color: green; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <label><input id="badges" type="checkbox" style="width:auto"> Bewertungen immer auf den Kacheln anzeigen</label>
+  <p>Zeigt die Letterboxd-Bewertung unten links auf jedem Titelbild.</p>
+
+  <label for="tmdb">TMDB API-Key (optional)</label>
+  <input id="tmdb" type="text" placeholder="API-Key (v3) oder Read-Access-Token">
+  <p>themoviedb.org → Einstellungen → API. Verbessert die Suche nach deutschen Titeln.</p>
+
+  <button id="save">Speichern</button>
+  <button id="clear">Cache leeren</button>
+  <span id="status"></span>
+
+  <label for="ov">Eigene Zuordnungen (JSON)</label>
+  <p>Schlüssel: <code>nf:&lt;Netflix-ID&gt;</code> oder <code>t:&lt;titel&gt;</code>. Auf Netflix beim Hovern Taste <b>I</b> drücken, um einen Eintrag anzulegen.</p>
+  <textarea id="ov" spellcheck="false"></textarea>
+  <button id="saveOv">Zuordnungen speichern</button>
+  <script src="options.js"></script>
+</body>
+</html>

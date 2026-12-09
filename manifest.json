@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+  "name": "flixRatings – Letterboxd für Netflix",
+  "version": "1.2.0",
+  "description": "Inoffiziell: zeigt die öffentliche Durchschnittsbewertung von Letterboxd auf den Titelkacheln von netflix.com. Nicht verbunden mit Netflix oder Letterboxd.",
+  "icons": {
+    "48": "icons/icon.svg",
+    "96": "icons/icon.svg"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "netflix-ratings-hover@local",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": ["websiteContent"]
+      }
+    }
+  },
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://www.netflix.com/*",
+    "https://letterboxd.com/*",
+    "https://query.wikidata.org/*",
+    "https://www.wikidata.org/*",
+    "https://api.themoviedb.org/*"
+  ],
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.netflix.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": false
+  }
+}
