@@ -17,10 +17,8 @@ function applyBadge(host, data) {
   } else if (data.error) {
     b.classList.add("is-error");
     b.append(el("span", null, "!"));
-  } else if (data.series) {
-    b.classList.add("is-none");
-    b.append(el("span", null, "Serie"));
   } else if (lb?.value == null) {
+    // also series: tiles stay uniform with "–"; the hover card says "nicht für Serien verfügbar"
     b.classList.add("is-none");
     b.append(el("span", null, "–"));
   } else {
