@@ -28,7 +28,17 @@
   ],
   "background": {
     "scripts": [
-      "background.js"
+      "src/background/util.js",
+      "src/background/net.js",
+      "src/background/cache.js",
+      "src/background/resolve/overrides.js",
+      "src/background/resolve/wikidata-sparql.js",
+      "src/background/resolve/wikidata-search.js",
+      "src/background/resolve/tmdb.js",
+      "src/background/resolve/resolve.js",
+      "src/background/ratings/letterboxd.js",
+      "src/background/lookup.js",
+      "src/background/main.js"
     ]
   },
   "content_scripts": [
@@ -37,16 +47,23 @@
         "https://www.netflix.com/*"
       ],
       "js": [
-        "content.js"
+        "src/content/ui.js",
+        "src/content/netflix.js",
+        "src/content/state.js",
+        "src/content/queue.js",
+        "src/content/badge.js",
+        "src/content/preview-card.js",
+        "src/content/correction.js",
+        "src/content/scan.js"
       ],
       "css": [
-        "content.css"
+        "src/content/content.css"
       ],
       "run_at": "document_idle"
     }
   ],
   "options_ui": {
-    "page": "options.html",
+    "page": "src/options/options.html",
     "open_in_tab": false
   }
 }

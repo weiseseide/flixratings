@@ -55,10 +55,45 @@ Es werden nur **Titel, Jahr und Netflix-ID** der angezeigten Kacheln an Wikidata
 
 ## Selbst entwickeln
 
-```bash
-# vorübergehend laden: about:debugging#/runtime/this-firefox → „Temporäres Add-on laden…“ → manifest.json
-npx web-ext lint --ignore-files DATENSCHUTZ.md README.md docs
-npx web-ext build --ignore-files DATENSCHUTZ.md README.md docs
+Reines JavaScript ohne Build-Schritt – der Code im Repo ist genau der Code im Add-on.
+
+```
+manifest.json
+src/
+├── background/              Hintergrund: Titel → IMDb-ID → Bewertung
+│   ├── util.js              Hilfsfunktionen (Titel normalisieren, Jahr)
+│   ├── net.js               Netzwerk: Limits pro Dienst, keine Cookies, Wiederholen bei 429/5xx
+│   ├── cache.js             lokaler Cache: Schlüssel, Laufzeiten, Aufräumen
+│   ├── resolve/             Zuordnung Netflix-Titel → IMDb-ID, in dieser Reihenfolge:
+│   │   ├── overrides.js       1. eigene Zuordnung (Taste I)
+│   │   ├── wikidata-sparql.js 2./3. Wikidata exakt (Netflix-ID, Titel)
+│   │   ├── wikidata-search.js 4. unscharfe Wikidata-Suche
+│   │   ├── tmdb.js            5. TMDB (mit eigenem Schlüssel)
+│   │   └── resolve.js         führt die Stufen nacheinander aus
+│   ├── ratings/letterboxd.js Bewertung von der Letterboxd-Seite
+│   ├── lookup.js            Titel → Bewertung mit Cache, Korrekturen, Serien
+│   └── main.js              Einstieg: Nachrichten vom Inhaltsskript
+├── content/                 auf netflix.com
+│   ├── ui.js                kleine DOM-Helfer
+│   ├── netflix.js           alles, was Netflix' Seitenaufbau kennt (Selektoren, Titel/ID auslesen)
+│   ├── state.js             gemeinsamer Zustand der Seite
+│   ├── queue.js             Anfrage-Warteschlange (sichtbare Kacheln zuerst)
+│   ├── badge.js             Abzeichen auf den Kacheln
+│   ├── preview-card.js      Bewertung + Link in der Vorschaukarte, Serienerkennung
+│   ├── correction.js        Taste I: Zuordnung korrigieren
+│   ├── scan.js              Kacheln finden, auf Änderungen reagieren (Einstieg)
+│   └── content.css
+└── options/                 Einstellungsseite
+tests/                       Tests ohne Internet
 ```
 
-Reines JavaScript ohne Build-Schritt – der Code im Repo ist genau der Code im Add-on.
+Die Dateien werden in der Reihenfolge aus `manifest.json` geladen und teilen sich einen gemeinsamen Bereich – deshalb kommen Hilfsdateien zuerst und `main.js` bzw. `scan.js` zuletzt.
+
+```bash
+node tests/offline.test.mjs      # Suchlogik mit erfundenen Antworten (kein Netz)
+node tests/load-order.test.mjs   # alle Dateien laden in Manifest-Reihenfolge fehlerfrei
+npx web-ext lint                 # Mozillas Prüfung
+npx web-ext build                # Paket nach dist/ (README, Tests usw. bleiben draußen)
+```
+
+Vorübergehend laden: `about:debugging#/runtime/this-firefox` → „Temporäres Add-on laden…“ → `manifest.json`.
