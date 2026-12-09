@@ -15,7 +15,7 @@
 
 - Zeigt auf **jeder Netflix-Kachel** unten links die öffentliche Durchschnittsbewertung von Letterboxd, inklusive Anzahl der Bewertungen.
 - In der **größeren Vorschaukarte** (beim Darüberfahren) steht die Bewertung noch einmal. Ein Klick darauf öffnet den Film **auf Letterboxd**.
-- **Serien**, die Letterboxd nicht führt, werden als „Serie“ markiert statt mit „–“.
+- **Serien**, die Letterboxd nicht führt, werden als „Serie“ markiert statt mit „–“ (erkannt über Wikidata und die Angabe „Serie / Staffeln“ in der Netflix-Vorschaukarte).
 - **Falsche Zuordnung?** Mit der Maus über die Kachel fahren, Taste **I** drücken und den IMDb-Link des richtigen Titels einfügen.
 
 ## Installation

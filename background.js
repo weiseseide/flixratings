@@ -443,6 +443,18 @@ async function purgeExpired() {
 purgeExpired().catch(() => {});
 setInterval(() => purgeExpired().catch(() => {}), 6 * 3600 * 1000);
 
+// The content script saw "Serie / Staffeln" in Netflix's preview card: store that, so the tile
+// shows "Serie" next time too (only if there is no Letterboxd rating anyway).
+async function markSeries(info) {
+  const key = cacheKey(info);
+  const c = (await browser.storage.local.get(key))[key];
+  if (!c || c.data?.ratings?.letterboxd || c.data?.extra) return false;
+  c.data = { ...c.data, series: true };
+  c.miss = false;
+  await browser.storage.local.set({ [key]: c });
+  return true;
+}
+
 // Warm up Wikidata only for Netflix IDs we don't already know (otherwise every page reload
 // would send all visible IDs to Wikidata again).
 async function prefetchNf(ids) {
@@ -462,6 +474,7 @@ browser.runtime.onMessage.addListener((msg) => {
     case "prefetchNf":
       return prefetchNf(msg.ids || []);
     case "setOverride": return setOverride(msg);
+    case "markSeries": return markSeries(msg);
     case "clearCache": return clearCache();
   }
 });

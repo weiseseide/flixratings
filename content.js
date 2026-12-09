@@ -160,7 +160,7 @@
     } else if (data.error) {
       box.append(el("span", null, "Bewertung nicht geladen"));
     } else if (data.series) {
-      box.append(el("span", null, "Serie – Letterboxd bewertet nur Filme"));
+      box.append(el("span", null, "Letterboxd: nicht für Serien verfügbar"));
     } else if (lb?.value == null) {
       box.append(el("span", null, "Keine Letterboxd-Bewertung"));
     } else {
@@ -174,17 +174,49 @@
     host.append(box);
   }
 
+  // Netflix itself says in the preview card whether a title is a series ("Serie · 3 Staffeln",
+  // "Folgen", "Miniserie" …). That is more reliable than Wikidata, so we use it.
+  const SERIES_TEXT = /\b(Serie|Miniserie|Staffeln?|Folgen|Episoden|Limited Series|Seasons?|Episodes)\b/i;
+  function modalIsSeries(m) {
+    const leafText = (sel) => {
+      let t = "";
+      for (const n of m.querySelectorAll(sel))
+        if (!n.closest(".nrh-modal") && n.children.length === 0) t += " " + n.textContent;
+      return t;
+    };
+    // known metadata areas first; if Netflix renamed them, fall back to the whole card
+    const t = leafText(".previewModal--info *, .videoMetadata--container *, [data-uia*='metadata'] *") || leafText("*");
+    return SERIES_TEXT.test(t);
+  }
+
+  // A series without Letterboxd rating: remember it (background cache) and update all views.
+  function markSeries(info, k) {
+    const cur = results.get(k);
+    if (!cur || cur.error || cur.series || cur.ratings?.letterboxd) return;
+    const d = { ...cur, series: true };
+    results.set(k, d);
+    paint(k, d);
+    browser.runtime.sendMessage({ type: "markSeries", ...info }).catch(() => {});
+  }
+
   function scanModals() {
     for (const m of document.querySelectorAll(MODAL_SEL)) {
       const info = extract(m, false);
       if (!info) continue;
       const host = m.querySelector(".previewModal--player_container") || m;
       const k = infoKey(info);
-      if (host.dataset.nrhModalKey === k && host.querySelector(":scope > .nrh-modal")) continue;
-      host.dataset.nrhModalKey = k;
+      if (modalIsSeries(m)) markSeries(info, k);
+      const state = k + "|" + (results.get(k)?.series ? "s" : "");
+      if (host.dataset.nrhModalKey === state && host.querySelector(":scope > .nrh-modal")) continue;
+      host.dataset.nrhModalKey = state;
       applyModal(host, results.get(k) || null);
       if (!results.has(k))
-        fetchInfo(info, 1).then((d) => { if (host.dataset.nrhModalKey === k) applyModal(host, d); });
+        fetchInfo(info, 1).then((d) => {
+          if (!host.isConnected) return;
+          if (modalIsSeries(m)) markSeries(info, k);
+          host.dataset.nrhModalKey = k + "|" + (results.get(k)?.series ? "s" : "");
+          applyModal(host, results.get(k) || d);
+        });
     }
   }
 
