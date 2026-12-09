@@ -1,6 +1,6 @@
 // Local cache (storage.local): keys, lifetimes, clean-up.
 
-const CACHE_PREFIX = "v3:";
+const CACHE_PREFIX = "v4:"; // bump = old rating results are ignored and purged (IMDb mapping "m:" is kept)
 const TTL_HIT = 24 * 3600 * 1000;       // 1 day
 const TTL_MISS = 3 * 24 * 3600 * 1000;  // 3 days ("not found" rarely changes; saves Wikidata requests)
 
